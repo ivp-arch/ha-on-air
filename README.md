@@ -2,7 +2,7 @@
 
 Home Assistant integration that shows what is on Italian TV **now** and **tonight**, for digital terrestrial (DTT) and Sky/NOW linear channels, from free XMLTV guides.
 
-One sensor per selected channel: the state is the programme on air; the attributes carry the next programme and the evening schedule. A matching Lovelace card lives in [ha-on-air-card](https://github.com/ivp-arch/ha-on-air-card).
+One sensor per selected channel: the state is the programme on air; the attributes carry the next programme and the evening schedule. It includes its own Lovelace card, `custom:on-air-card` (see [Dashboard card](#dashboard-card)).
 
 > On demand catalogues (Netflix, Prime Video, Disney+, NOW on demand) have no schedule and are out of scope.
 
@@ -22,11 +22,15 @@ These are third-party guides, free and unofficial: they can change address, form
 2. Enter `ivp-arch/ha-on-air`; if asked, choose the **Integration** type
 3. Install "On Air" and restart Home Assistant
 
+The dashboard card is included.
+
+**Upgrading from 0.1.x with the separate card.** Up to 0.1.x the card was a separate download (`ivp-arch/ha-on-air-card`). After updating to 0.2.0, uninstall "On Air Card" from the Marketplace (or HACS) and, if it remains, delete its resource from Settings → Dashboards → menu (⋮) → Resources, then reload the page clearing the browser cache (the old card may still be cached). Your dashboards keep working with the same card configuration. Until then the integration shows a notice in Settings → Repairs.
+
 ### HACS (Home Assistant 2026.10)
 HACS → Integrations → menu (⋮) → Custom repositories → add this repo's URL, category "Integration". Install and restart Home Assistant.
 
 ### Manual
-Copy `custom_components/on_air` into the `custom_components` folder of your Home Assistant configuration and restart Home Assistant.
+Copy `custom_components/on_air` (including its `www` folder) into the `custom_components` folder of your Home Assistant configuration and restart Home Assistant.
 
 ## Configuration
 
@@ -46,14 +50,60 @@ Options: sources, channels, groups and the "tonight" window (default 20:00–00:
 
 `next`, `tonight` and `tonight_window` are not stored in the recorder database.
 
+## Dashboard card
+
+The integration includes its own Lovelace card, `custom:on-air-card`. There is nothing to install or register: the integration serves the card itself (`/on_air/on-air-card.js`) and adds it to the dashboard resources when it starts, updating it with each new version. If you manage resources in YAML, the card is loaded as a frontend module instead. Edit a dashboard → Add card → **On Air Card**.
+
+| Now (light theme) | Tonight (dark theme) |
+|---|---|
+| ![Now view, light theme](https://raw.githubusercontent.com/ivp-arch/ha-on-air/main/docs/screenshot-now-light.png) | ![Tonight view, dark theme, one channel open](https://raw.githubusercontent.com/ivp-arch/ha-on-air/main/docs/screenshot-tonight-dark.png) |
+
+- **Adesso (now):** for each channel the programme on air, its category and time, and what comes next.
+- **Stasera (tonight):** the evening window (default 20:00–00:00); open a channel to see its whole evening, with the programme on air marked.
+- Follows the Home Assistant theme (light and dark). No channel logos, no external fonts or resources.
+- The card shows only what the integration provides (attribute contract v1); it computes nothing itself. The interface is in Italian.
+
+### Card options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `title` | `Guida TV` | Card title |
+| `entities` | all On Air channels | Channel sensors to show, in this order. Empty or missing: every visible On Air sensor (hidden ones are left out), sorted by name; a channel the integration has no data for shows as unavailable |
+| `view` | `now` | View shown first: `now` or `tonight` |
+| `show_category` | `true` | Show the programme category |
+
+All options are available in the visual editor.
+
+```yaml
+type: custom:on-air-card
+title: Stasera in TV
+view: tonight
+entities:
+  - sensor.on_air_rai_1
+  - sensor.on_air_canale_5
+  - sensor.on_air_sky_cinema_uno
+```
+
+### Theming
+
+Colours come from CSS variables that default to the Home Assistant theme and can be overridden from a theme or card-mod: `--oa-bg`, `--oa-text`, `--oa-muted`, `--oa-divider`, `--oa-accent`.
+
+### Accessibility
+
+Real buttons for every control, `aria-pressed` on the view switch, `aria-expanded`/`aria-controls` on the channels of the tonight view, 44 px touch targets, visible keyboard focus, text contrast of at least 4.5:1 measured in the default light and dark themes.
+
 ## Development
 
 ```bash
 pip install -r requirements_test.txt   # Python 3.14
 pytest
+
+npm ci                                 # card tests (Node 22)
+npx playwright install chromium        # once
+npm test
 ```
 
-Tests use XMLTV fixtures and mocked HTTP: no network needed. See [CLAUDE.md](CLAUDE.md) for the project rules.
+Tests use XMLTV fixtures and mocked HTTP: no network needed. The card has no build step: `custom_components/on_air/www/on-air-card.js` is the source; `package.json` only holds the test tooling (`tests/card/`). See [CLAUDE.md](CLAUDE.md) for the project rules.
 
 ## License
 

@@ -33,7 +33,7 @@ the rest is specific to this project.
 
 ## Project
 
-Home Assistant custom integration `on_air`: what is on Italian TV now and tonight, from free XMLTV guides (open-epg.com, iptv-epg.org), one sensor per selected channel. A separate repo holds the Lovelace card (`ha-on-air-card`). Public repo, installed from the Home Assistant Marketplace (`hacs.json`); CI runs hassfest, HACS validation, tests and a release check (manifest version = tag).
+Home Assistant custom integration `on_air`: what is on Italian TV now and tonight, from free XMLTV guides (open-epg.com, iptv-epg.org), one sensor per selected channel. The Lovelace card ships with the integration (`custom_components/on_air/www/on-air-card.js`, since 0.2.0, as required by the HACS review): `frontend.py` serves it at `/on_air/on-air-card.js` and keeps one dashboard resource with `?v=<version>` (YAML resources: extra frontend module). Its Playwright tests live in `tests/card/` (`npm ci`, `npm test`). `CARD_VERSION` equals the manifest version (pytest). The old card repo is archived. Public repo, installed from the Home Assistant Marketplace (`hacs.json`); CI runs hassfest, HACS validation, tests and a release check (manifest version = tag).
 
 ### Architecture
 

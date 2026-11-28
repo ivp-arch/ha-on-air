@@ -100,5 +100,11 @@
         "sky": "Sky entertainment"
       }
     }
+  },
+  "issues": {
+    "legacy_card_resource": {
+      "title": "On Air Card installed twice",
+      "description": "Since version 0.2.0 the card ships with the integration and is registered as a dashboard resource automatically. The resource of the separately installed card is still present: `{url}`.\n\nUninstall \"On Air Card\" from the Marketplace (or HACS) and, if the resource remains, delete it from Settings → Dashboards → menu (⋮) → Resources. Then reload the page clearing the browser cache. Your dashboards keep working with the same configuration. This notice goes away after the next restart."
+    }
   }
 }

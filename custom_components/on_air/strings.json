@@ -100,5 +100,11 @@
         "sky": "Sky intrattenimento"
       }
     }
+  },
+  "issues": {
+    "legacy_card_resource": {
+      "title": "On Air Card installata due volte",
+      "description": "Dalla versione 0.2.0 la card è inclusa nell'integrazione e viene registrata da sola come risorsa della plancia. È ancora presente la risorsa della card installata a parte: `{url}`.\n\nDisinstalla \"On Air Card\" dal Marketplace (o da HACS) e, se la risorsa resta, eliminala da Impostazioni → Plance → menu (⋮) → Risorse. Poi ricarica la pagina svuotando la cache del browser. Le plance continuano a funzionare con la stessa configurazione. L'avviso sparisce al riavvio successivo."
+    }
   }
 }
